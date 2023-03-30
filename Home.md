@@ -24,3 +24,7 @@ This notebook demonstrates how to access and analyse the data, data plotting and
 | 0.9-0.95 |Severe Wet |
 | 0.95-0.98 | Extreme Wet |
 | > 0.98 | Exceptional Wet |
+
+```python
+import netCDF4
+```
