@@ -1,4 +1,12 @@
-# Read and analyse the drought indices 
+Welcome to the AgReFed Drought Status notebooks pages.
+
+Drought Status notebooks were developed to work with the Australian Drought Monitor dataset generated under UniSQ [Northern Australian Climate Program (NACP)](https://www.nacp.org.au/drought_monitor) and its potential applications. We developed two notebooks
+* Read and analyse the drought indices 
+* Economic value of drought monitor information
+
+
+
+
 
 * **Compatibility:** We need to install the netCDF4 package to work with the dataset.
 * **Products used:** [UniSQ Drought Monitor Data](https://eprints.usq.edu.au/48151/) were stored in netcdf files. Each netcdf file stores data for each monitoring timescale ranging in 1, 3, 6, 9, 12 ,24, 36 months.
