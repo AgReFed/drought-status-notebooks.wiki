@@ -1,7 +1,7 @@
 Welcome to the AgReFed Drought Status notebooks pages.
 
 Drought Status notebooks were developed to work with the Australian Drought Monitor dataset generated under UniSQ [Northern Australian Climate Program (NACP)](https://www.nacp.org.au/drought_monitor) and its potential applications. We developed two notebooks
-* Read and analyse the drought indices 
+* [Read and analyse the drought indices](https://github.com/AgReFed/drought-status-notebooks/wiki/Drought-status-workshop#notebook-1-composite-drought-indices)
 * Economic value of drought monitor information
 
 
