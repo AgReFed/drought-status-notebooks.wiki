@@ -215,16 +215,15 @@ fig.set_size_inches(12,9)
 
 ## Background
 
-Current federal, state, and municipal policies seek to provide assistance to minimise the economic and environmental impacts of droughts. However, identifying the optimal allocation of these financial resources is complicated because droughts impose societal costs unevenly across the landscape and over time. For this reason, it is desirable for decision-makers in drought management to have the best posible understanding of the location, timing, and severity of droughts. 
+Current federal, state, and municipal policies seek to provide assistance to minimise the economic and environmental impacts of droughts. However, achieving effective allocation of these limited financial resources is complicated because droughts impose societal costs unevenly across the landscape and over time. For this reason, it is desirable for decision-makers in drought management to have the best possible understanding of the location, timing, and severity of droughts through the drought monitor data. The Australian Drought Monitor dataset has been developed and updated monthly and here we are developing an application to demonstrate the decision making and economic value of using the drought monitor information.  
 
 ### Decision model
 
 Estimation of the economic impact of the information requires an explanation of how a decision-maker changes her decision as a result of the acquisition of new information and a way to quantify that value. For a given decision problem, information structures can provide different qualities of information that will lead to potentially different expected payoffs that need to be maximised for an optimal decision (An-Vo et al. 2019a&b, An-Vo et al. 2021). The optimal decision here is the optimal drought assistance provided to farmers in a local region (Local Government Administration (LGA)) to achieve the maximum payoff in reducing the drought impacts. 
 
-![DroughtAsistanceConcept](https://user-images.githubusercontent.com/47757097/234466497-5eb456f0-c8c3-4b8d-b868-8d6644a1f2eb.JPG)
+![DroughtAsistanceConcept](https://user-images.githubusercontent.com/47757097/234472441-2bfe907a-9be4-45df-a7ff-2053f4278881.JPG)
 
-
-Figure 1: Influence diagram describing the decision problem of issuing financial assistance.
+**Figure 1**: Influence diagram describing the decision problem of issuing financial drought assistance.
 
 ### Bayesian approach
 
