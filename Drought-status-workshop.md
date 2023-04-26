@@ -209,6 +209,89 @@ fig.set_size_inches(12,9)
 ```
 ![Toowoomba](https://user-images.githubusercontent.com/47757097/234300418-a1db370e-fab9-45a2-ab02-ce89228e830e.JPG)
 
-
-
 # Notebook 2: Drought assistance
+* **Compatibility:** 
+* **Products used:** [UniSQ Drought Monitor Data](https://eprints.usq.edu.au/48151/)
+
+## Background
+
+Current federal, state, and municipal policies seek to provide assistance to minimise the economic and environmental impacts of droughts. However, identifying the optimal allocation of these financial resources is complicated because droughts impose societal costs unevenly across the landscape and over time. For this reason, it is desirable for decision-makers in drought management to have the best posible understanding of the location, timing, and severity of droughts. 
+
+## Decision model
+
+Estimation of the economic impact of the information requires an explanation of how a decision-maker changes her decision as a result of the acquisition of new information and a way to quantify that value. For a given decision problem, information structures can provide different qualities of information that will lead to potentially different expected payoffs that need to be maximised for an optimal decision (An-Vo et al. 2019a&b, An-Vo et al. 2021). The optimal decision here is the optimal drought assistance provided to farmers in a local region (Local Government Administration (LGA)) to achieve the maximum payoff in reducing the drought impacts. 
+
+![image.png](attachment:3c18e15c-b658-46c2-856d-50e202ee40d9.png)
+
+Figure 1: Influence diagram describing the decision problem of issuing financial assistance.
+
+### Bayesian approach
+
+ 
+$S_{i,t}$: the intensity of drought in a LGA $i$ in month $t$; assumed by decision makers to be a normal distribution $N(\mu_{S_{i,t}}, \sigma^2_{S_{i,t}})$  
+
+$d_{i,t}$: a drought category of a LGA $i$ in month $t$, which is the CDI value provided by the Australian Drought monitor
+
+$D_{i,t}$: the drought category of a LGA $i$ in the previous month, assumed to be a normal distribution $N(\mu_{D_{i,t}}, \sigma^2_{D_{i,t}})$ 
+
+$\rho$: the correlation coefficient between $S_{i,t}$ and $D_{i,t}$
+
+The distribution of $S_{i,t}$, conditional on observing $D_{i,t} = d_{i,t}$, is given by
+```math
+    \left(S_{i,t}|D_{i,t} = d_{i,t}\right)
+    \mathtt{\sim}
+    N\left\{
+    \mu_{S_{i,t}}+\rho\frac{\sigma^2_{S_{i,t}}}{\sigma^2_{D_{i,t}}}\left(d_{i,t}-\mu_{D_{i,t}}\right), 
+    \left(1-\rho^2\right)\sigma^2_{S_{i,t}}
+    \right\}. \tag{1}
+```
+
+This is the decision maker's posterior probability distribution, where the conditional posterior mean is equal to
+
+```math
+    \mathtt{E}\left[S_{i,t}|D_{i,t}=d_{i,t}\right]  = \mu_{S_{i,t}}+\rho\frac{\sigma^2_{S_{i,t}}}{\sigma^2_{D_{i,t}}}\left(d_{i,t}-\mu_{D_{i,t}}\right), \tag{2}
+```
+
+and the conditional posterior variance is equal to
+```math
+    \mathtt{Var}\left[S_{i,t}|D_{i,t}=d_{i,t}\right]  = \left(1-\rho^2\right)\sigma^2_{S_{i,t}}. \tag{3}
+```
+
+Equation (\ref{veq}) shows that the conditional posterior variance is decreasing in the correlation coefficient $\rho$. The relationship indicate that any change in the drought monitor that increases $\rho$, that is, the correlation between the 
+CDI-based drought category assigned to a LGA and the actual drought intensity in that LGA, can reduce the variance that the decision-maker faces. 
+
+### Value of information
+
+The most effective decision is to use the expected value of a probability distribution of payoffs (Berger 1985). We apply a quadratic payoff function in the eligibility selection decision. Suppose that the risk neutral decision-maker's payoff associated with an action $A_{i,t}$ can be represented as being quadratic in the level of the action and the intensity of drought $S_{i,t}$:
+
+```math
+    \Pi\left(S_{i,t}, A_{i,t}\right) = \beta_1 + \beta_2 S_{i,t} + \beta_3 A_{i,t} + \beta_4 S_{i,t} A_{i,t}
+                                  + \beta_5 S^2_{i,t} - \beta_6 A^2_{i,t}, \tag{4}
+```
+
+$A_{i,t}$: the amount of drought assistance allocated to a LGA $i$ in month $t$ 
+
+$\Pi\left(S_{i,t}, A_{i,t}\right)$: the payoff represents the value of losses in the agricultural sector that were avoided, given that the LGA experienced a drought of intensity $S_{i,t}$ and received drought assistance in the amount of $A_{i,t}$  
+
+Derivation of the first-order condition shows that the optimal prior choice is 
+```math
+    A^*_{i,t} = \beta_3 + \frac{\beta_4}{2\beta_6} \mu_{S_{i,t}}, \tag{5}
+```
+
+while the optimal conditional choice is
+
+```math
+    \left(A^*_{i,t}|D_{i,t}=d_{i,t}\right) = \beta_3 + \frac{\beta_4}{2\beta_6} \mathtt{E}\left[S_{i,t}|D_{i,t}=d_{i,t}\right], \tag{6}
+```
+
+The value of information was shown to be (Lawrence 1999)
+
+```math
+    VOI = \kappa_1\left(\rho^2 \sigma^2_{S_{i,t}}\right), \tag{7}
+```
+
+where $\kappa_1$ is a constant. The VOI is thus proportional to the variance of drought and the square of the correlation coefficient.
+
+## Description
+
+The Australian Drought Minitor (ADM) is an expert-based risk map that provides information about the severity of droughts across the Australian continent on a monthly basis and can be used to inform major drought management decisions. These maps are used to determine farmer eligibility for federal drought assistance programs and issue drought emergency declarations. 
