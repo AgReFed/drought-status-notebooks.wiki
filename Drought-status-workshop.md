@@ -363,4 +363,71 @@ plt.show()
 ```
 ![AustraliaMap](https://user-images.githubusercontent.com/47757097/234493090-4287b1be-b54e-4445-818a-cac35376bf17.JPG)
 
- 
+Accessing the drought monitor data
+```python
+CDI_file = 'cdi_1.nc'                     # Use this file for now but need to use the path to stratum 0 later
+cdi_1 = netCDF4.Dataset(CDI_file)
+lats = cdi_1.variables['latitude']
+lons = cdi_1.variables['longitude']
+times = cdi_1.variables['time'] 
+dates = num2date(times[:], times.units)
+```
+
+Extracting CDI time series for all the sites
+```python
+df_cdi = pd.DataFrame({})         # Create an empty DataFrame
+df_cdi['Time'] = [date.strftime('%Y-%m-%d') for date in dates[:]]     # Time as the first column
+lat_ind = []
+lon_ind = []
+for i in np.arange(0,59,1):
+    #print('Site = %s: Lat = %s, Lon = %s' % (df_station.Sites[i], df_station.Latitude[i], df_station.Longitude[i]))
+    latpt, lonpt = df_station.Latitude[i], df_station.Longitude[i]
+    # Finding the latitude index
+    lat_dist = (lats[:] - latpt)**2
+    lat_index = np.argmin(lat_dist)
+    lat_ind.append(lat_index)
+    # Finding the longitude index
+    lon_dist = (lons[:] - lonpt)**2
+    lon_index = np.argmin(lon_dist)
+    lon_ind.append(lon_index)
+    cdis = cdi_1.variables['cdi'][lat_index, lon_index, :]
+    # Checking if CDI of a site is a NaN series such as what happens at PortPirie
+    if math.isnan(cdis[1]):
+        cdis = cdi_1.variables['cdi'][lat_index-1, lon_index, :]
+    df_cdi[df_station.Sites[i]] = cdis     # Add CDI time series for each site to the DataFrame 
+```
+
+Adding closest latitude and longitude indices for each site (station) into the DataFrame
+```python
+lat_ind = pd.Series(lat_ind)
+lon_ind = pd.Series(lon_ind)
+df_station['Latitude index'] = lat_ind
+df_station['Longitude index'] = lon_ind
+```
+
+Plotting full CDI time series
+```python
+fig, axs = plt.subplots(2,2)
+axs[0,0].plot(df_cdi.Goondiwindi, linewidth=3)
+axs[0,0].set_title('Goondiwindi (East)')
+axs[0,0].set_ylabel('CDI')
+axs[0,0].set_xticks(np.arange(0, 283, 20))
+##
+axs[0,1].plot(df_cdi.Birchip, 'tab:green', linewidth=3)
+axs[0,1].set_title('Birchip (South East)')
+axs[0,1].set_ylabel('CDI')
+axs[0,1].set_xticks(np.arange(0, 283, 20))
+##
+axs[1,0].plot(df_cdi.PortPirie, 'tab:orange', linewidth=3)
+axs[1,0].set_title('PortPirie (South)')
+axs[1,0].set_ylabel('CDI')
+axs[1,0].set_xticks(np.arange(0, 283, 20), df_cdi.Time[np.arange(0, 283, 20)])
+##
+axs[1,1].plot(df_cdi.Bencubbin, 'tab:red', linewidth=3)
+axs[1,1].set_title('Bencubbin (West)')
+axs[1,1].set_ylabel('CDI')
+axs[1,1].set_xticks(np.arange(0, 283, 20), df_cdi.Time[np.arange(0, 283, 20)])
+fig.set_size_inches(20,12)
+fig.autofmt_xdate()
+```
+![CDIseries](https://user-images.githubusercontent.com/47757097/234494784-09174454-cfd0-4ab5-a8ee-b8341c83e1cd.JPG)
