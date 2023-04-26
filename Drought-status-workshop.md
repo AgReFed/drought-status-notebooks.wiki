@@ -431,3 +431,297 @@ fig.set_size_inches(20,12)
 fig.autofmt_xdate()
 ```
 ![CDIseries](https://user-images.githubusercontent.com/47757097/234494784-09174454-cfd0-4ab5-a8ee-b8341c83e1cd.JPG)
+
+Indices for monthly CDI time series
+```python
+apr_ind = np.arange(0, 15*12+1, 12)       # index array for April
+may_ind = np.arange(1, 15*12+2, 12)       # index array for May
+jun_ind = np.arange(2, 15*12+3, 12)       # index array for June
+jul_ind = np.arange(3, 15*12+4, 12)       # index array for July
+aug_ind = np.arange(4, 15*12+5, 12)       # index array for August
+sep_ind = np.arange(5, 15*12+6, 12)       # index array for September
+```
+
+Plotting CDI time series for April
+```python
+fig, axs = plt.subplots(2,2)
+axs[0,0].plot(df_cdi.Goondiwindi[apr_ind], linewidth=3)
+axs[0,0].set_title('Goondiwindi (East)')
+axs[0,0].set_ylabel('CDI')
+axs[0,0].set_xticks(apr_ind)
+##
+axs[0,1].plot(df_cdi.Birchip[apr_ind], 'tab:green', linewidth=3)
+axs[0,1].set_title('Birchip (South East)')
+axs[0,1].set_ylabel('CDI')
+axs[0,1].set_xticks(apr_ind)
+##
+axs[1,0].plot(df_cdi.PortPirie[apr_ind], 'tab:orange', linewidth=3)
+axs[1,0].set_title('PortPirie (South)')
+axs[1,0].set_ylabel('CDI')
+axs[1,0].set_xticks(apr_ind, df_cdi.Time[apr_ind])
+##
+axs[1,1].plot(df_cdi.Bencubbin[apr_ind], 'tab:red', linewidth=3)
+axs[1,1].set_title('Bencubbin (West)')
+axs[1,1].set_ylabel('CDI')
+axs[1,1].set_xticks(apr_ind, df_cdi.Time[apr_ind])
+fig.set_size_inches(20,12)
+fig.autofmt_xdate()
+```
+![CDIseriesApril](https://user-images.githubusercontent.com/47757097/234495618-ff8c5d56-1723-415e-9b1b-cdd8eb5c3d9e.JPG)
+
+## Wheat yield data
+Plotting wheat yield time series
+```python
+fig, axs = plt.subplots(2,2)
+axs[0,0].plot(df_yield.Goondiwindi, linewidth=3)
+axs[0,0].set_title('Goondiwindi (East)')
+axs[0,0].set_ylabel('Wheat yield ($t$ $ha^{-1}$)')
+axs[0,0].set_xticks(np.arange(0,16,1), df_yield.Year[:])
+##
+axs[0,1].plot(df_yield.Birchip, 'tab:green', linewidth=3)
+axs[0,1].set_title('Birchip (South East)')
+axs[0,1].set_ylabel('Wheat yield ($t$ $ha^{-1}$)')
+axs[0,1].set_xticks(np.arange(0,16,1), df_yield.Year[:])
+##
+axs[1,0].plot(df_yield.PortPirie, 'tab:orange', linewidth=3)
+axs[1,0].set_title('PortPirie (South)')
+axs[1,0].set_ylabel('Wheat yield ($t$ $ha^{-1}$)')
+axs[1,0].set_xticks(np.arange(0,16,1), df_yield.Year[:])
+##
+axs[1,1].plot(df_yield.Bencubbin, 'tab:red', linewidth=3)
+axs[1,1].set_title('Bencubbin (West)')
+axs[1,1].set_ylabel('Wheat yield ($t$ $ha^{-1}$)')
+axs[1,1].set_xticks(np.arange(0,16,1), df_yield.Year[:])
+fig.set_size_inches(20,12)
+fig.autofmt_xdate()
+```
+![WheatYieldSeries](https://user-images.githubusercontent.com/47757097/234496024-993dc33a-ef82-428a-8558-c41ffc3159c4.JPG)
+
+Detrending the yield time series
+```python
+y1_detrended = signal.detrend(df_yield.Goondiwindi)
+y2_detrended = signal.detrend(df_yield.Birchip)
+y3_detrended = signal.detrend(df_yield.PortPirie)
+y4_detrended = signal.detrend(df_yield.Bencubbin)
+```
+
+Detrended wheat yield DataFrame
+```python
+y_matrix = df_yield.loc[:, 'Goondiwindi':]                # Form a matrix of wheat yields as a DataFrame
+y_detrended = signal.detrend(y_matrix, axis = 0)          # Set "axis = 0" to detrend in the vertical direction, return a 2-D array
+y_matrix_detrended = y_matrix                             # 2-D array of detrended wheat yield becomes a DataFrame 
+y_matrix_detrended.loc[:, 'Goondiwindi':] = y_detrended   # Assign detrended wheat yields to the DataFrame
+```
+
+## Correlation between wheat yield anomalies and monthly CDIs
+Monthly CDI DataFrame for all sites from April to August
+```python
+cdi_apr = df_cdi.loc[apr_ind, 'Goondiwindi':]             # April CDIs at sites as a DataFrame
+cdi_may = df_cdi.loc[may_ind, 'Goondiwindi':]             # May CDIs at sites as a DataFrame
+cdi_jun = df_cdi.loc[jun_ind, 'Goondiwindi':]             # June CDIs at sites as a DataFrame
+cdi_jul = df_cdi.loc[jul_ind, 'Goondiwindi':]             # July CDIs at sites as a DataFrame
+cdi_aug = df_cdi.loc[aug_ind, 'Goondiwindi':]             # August CDIs at sites as a DataFrame
+cdi_sep = df_cdi.loc[sep_ind, 'Goondiwindi':]             # September CDIs at sites as a DataFrame
+```
+
+Estimating the correlation between wheat yield anomalies and monthly CDIs
+```python
+rhos_apr = []
+rhos_may = []
+rhos_jun = []
+rhos_jul = []
+rhos_aug = []
+rhos_sep = []
+for i in np.arange(0,59,1):
+    # April CDI
+    rho_apr = np.corrcoef(cdi_apr[df_station.Sites[i]], y_matrix_detrended[df_station.Sites[i]])
+    rho_v_apr = rho_apr[0,1]
+    rhos_apr.append(rho_v_apr)
+    # May CDI
+    rho_may = np.corrcoef(cdi_may[df_station.Sites[i]], y_matrix_detrended[df_station.Sites[i]])
+    rho_v_may = rho_may[0,1]
+    rhos_may.append(rho_v_may)
+    # June CDI
+    rho_jun = np.corrcoef(cdi_jun[df_station.Sites[i]], y_matrix_detrended[df_station.Sites[i]])
+    rho_v_jun = rho_jun[0,1]
+    rhos_jun.append(rho_v_jun)
+    # July CDI
+    rho_jul = np.corrcoef(cdi_jul[df_station.Sites[i]], y_matrix_detrended[df_station.Sites[i]])
+    rho_v_jul = rho_jul[0,1]
+    rhos_jul.append(rho_v_jul)
+    # August CDI
+    rho_aug = np.corrcoef(cdi_aug[df_station.Sites[i]], y_matrix_detrended[df_station.Sites[i]])
+    rho_v_aug = rho_aug[0,1]
+    rhos_aug.append(rho_v_aug)
+    # September CDI
+    rho_sep = np.corrcoef(cdi_sep[df_station.Sites[i]], y_matrix_detrended[df_station.Sites[i]])
+    rho_v_sep = rho_sep[0,1]
+    rhos_sep.append(rho_v_sep)
+```
+
+Adding correlation coefficients to the DataFrame
+```python
+# April
+rhos_apr = pd.Series(rhos_apr)
+df_station['April CDI'] = rhos_apr
+# May
+rhos_may = pd.Series(rhos_may)
+df_station['May CDI'] = rhos_may
+# June
+rhos_jun = pd.Series(rhos_jun)
+df_station['June CDI'] = rhos_jun
+# July
+rhos_jul = pd.Series(rhos_jul)
+df_station['July CDI'] = rhos_jul
+# August
+rhos_aug = pd.Series(rhos_aug)
+df_station['August CDI'] = rhos_aug
+# September
+rhos_sep = pd.Series(rhos_sep)
+df_station['September CDI'] = rhos_sep
+df_station
+```
+
+## Mapping the correlation data
+Deciles classification
+```python
+cor_val = [df_station['April CDI'][:], 
+           df_station['May CDI'][:],
+           df_station['June CDI'][:],
+           df_station['July CDI'][:],
+           df_station['August CDI'][:],
+           df_station['September CDI'][:]]
+q10 = mc.Quantiles(cor_val, k=10)
+df_geo['Apr_Class'] = q10.yb[0:59]
+df_geo['May_Class'] = q10.yb[59:2*59]
+df_geo['Jun_Class'] = q10.yb[2*59:3*59]
+df_geo['Jul_Class'] = q10.yb[3*59:4*59]
+df_geo['Aug_Class'] = q10.yb[4*59:5*59]
+df_geo['Sep_Class'] = q10.yb[5*59:6*59]
+df_geo
+```
+
+Customising the legend by creating a function
+```python
+def replace_legend_items(legend, mapping):
+    for txt in legend.texts:
+        for k,v in mapping.items():
+            if txt.get_text() == str(k):
+                txt.set_text(v)
+```
+
+Mapping the legend classes
+```python
+mapping = dict([(i,s) for i,s in enumerate(q10.get_legend_classes())])
+```
+
+Visualisation
+```python
+fig, axs = plt.subplots(3,2, subplot_kw=dict(projection=ccrs.PlateCarree()))
+# April CDI
+axs[0,0].set_extent([112.5, 154, -37, -22])
+axs[0,0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[0,0].set_title('April CDI')
+axs[0,0].set_axis_off()
+axs[0,0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'Apr_Class', 
+            categorical=True,
+            k=10,
+            cmap = 'viridis',
+            ax = axs[0,0],
+            markersize=90, 
+            zorder=2)
+#
+# May CDI
+axs[0,1].set_extent([112.5, 154, -37, -22])
+axs[0,1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[0,1].set_title('May CDI')
+axs[0,1].set_axis_off()
+axs[0,1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'May_Class', 
+            categorical=True,
+            k=10,
+            cmap = 'viridis',
+            ax = axs[0,1],
+            markersize=90, 
+            zorder=2)
+#
+# June CDI
+axs[1,0].set_extent([112.5, 154, -37, -22])
+axs[1,0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[1,0].set_title('June CDI')
+axs[1,0].set_axis_off()
+axs[1,0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'Jun_Class', 
+            categorical=True,
+            k=10,
+            cmap = 'viridis',
+            ax = axs[1,0],
+            markersize=90, 
+            zorder=2)
+#
+# July CDI
+axs[1,1].set_extent([112.5, 154, -37, -22])
+axs[1,1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[1,1].set_title('July CDI')
+axs[1,1].set_axis_off()
+axs[1,1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'Jul_Class', 
+            categorical=True,
+            k=10,
+            cmap = 'viridis',
+            ax = axs[1,1],
+            markersize=90, 
+            legend=True,
+            legend_kwds={'loc': 'upper center'},
+            zorder=2)
+replace_legend_items(axs[1,1].get_legend(),mapping)
+leg = axs[1,1].get_legend()
+leg.set_bbox_to_anchor((0.02, 0.5, 0.5, 0.8))
+#
+# August CDI
+axs[2,0].set_extent([112.5, 154, -37, -22])
+axs[2,0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[2,0].set_title('August CDI')
+axs[2,0].set_axis_off()
+axs[2,0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'Aug_Class', 
+            categorical=True,
+            k=10,
+            cmap = 'viridis',
+            ax = axs[2,0],
+            markersize=90, 
+            zorder=2)
+#
+# September CDI
+axs[2,1].set_extent([112.5, 154, -37, -22])
+axs[2,1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[2,1].set_title('September CDI')
+axs[2,1].set_axis_off()
+axs[2,1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'Sep_Class', 
+            categorical=True,
+            k=10,
+            cmap = 'viridis',
+            ax = axs[2,1],
+            markersize=90, 
+            zorder=2)
+#
+fig.set_size_inches(30,14)
+fig.subplots_adjust(wspace=-0.4)
+fig.savefig('wheatbelt2.tiff', dpi = 200)
+```
+![CorrelationMap](https://user-images.githubusercontent.com/47757097/234499354-d433d0d5-a594-433a-a4c6-8cbad0da0976.JPG)
+
