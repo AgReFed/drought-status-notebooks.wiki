@@ -8,7 +8,7 @@ Going through these notebooks in the [workshop](https://github.com/AgReFed/droug
 
 # Trainers
 * [Duc-Anh An-Vo](https://staffprofile.usq.edu.au/Profile/Duc-Anh-An-Vo)
-* Francis Gacenga
+* [Francis Gacenga](https://staffprofile.usq.edu.au/Profile/Francis-Gacenga)
 * Richard Young (support)
 * Chris Davey (support)  
 
