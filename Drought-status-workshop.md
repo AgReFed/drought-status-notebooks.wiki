@@ -294,4 +294,73 @@ where $\kappa_1$ is a constant. The VOI is thus proportional to the variance of 
 
 ## Description
 
-The Australian Drought Minitor (ADM) is an expert-based risk map that provides information about the severity of droughts across the Australian continent on a monthly basis and can be used to inform major drought management decisions. These maps are used to determine farmer eligibility for federal drought assistance programs and issue drought emergency declarations. 
+The Australian Drought Monitor (ADM) is an expert-based risk map that provides information about the severity of droughts across the Australian continent on a monthly basis and can be used to inform major drought management decisions. These maps are used to determine farmer eligibility for federal drought assistance programs and issue drought emergency declarations. We are going to use these maps determining drought assistance allocation and economic value of the information.
+
+You can learn ...
+
+## Getting started
+Loading modules and packages
+```python
+import geopandas as gpd
+import matplotlib
+import matplotlib.pyplot as plt
+import plotly.express as px
+import pandas as pd
+import json
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+from cartopy.feature import ShapelyFeature
+from cartopy.io.shapereader import Reader
+import numpy as np
+import netCDF4
+from netCDF4 import num2date, date2num, date2index  # To deal with time variables
+from scipy import signal
+import math
+from mpl_toolkits.basemap import Basemap
+from mpl_toolkits.axes_grid1 import make_axes_locatable
+import mapclassify as mc
+```
+
+Loading required data other than the drought monitor data
+```python
+stations = r'stations.csv'                                                # Data regarding information for studied sites
+wheat_yield = r'Mean_yield_at_sites.csv'                                   # Wheat yield data based on APSIM simulation
+states_path = 'STE_2021_AUST_GDA2020.shp'                                 # Shapefile for Australia states
+state_feature = ShapelyFeature(Reader(states_path).geometries(),          # Get the state features for later mapping
+                               crs=ccrs.PlateCarree(), 
+                               edgecolor = 'black')
+shapefile = gpd.read_file(states_path)
+shapefile
+```
+
+Loading the data
+```python
+df_station = pd.read_csv(stations, sep = r'\s*,\s*', engine = 'python')
+df_yield = pd.read_csv(wheat_yield, sep = r'\s*,\s*', engine = 'python')
+```
+
+Using _geopandas_ to convert _long_ and _lat_ to points
+```python
+df_geo = gpd.GeoDataFrame(df_station, geometry = gpd.points_from_xy(
+df_station.Longitude, df_station.Latitude))   
+```
+
+Plotting Australia map
+```python
+axis = world_data[world_data.continent == 'Oceania'].plot(
+color = 'lightblue', edgecolor = 'black')
+
+df_geo.plot(ax = axis, color = 'black')
+plt.title('Australia')
+#plt.title('WA Countries')
+plt.xlim([112.5, 154])
+plt.ylim([-44, -10.5])
+
+fig = matplotlib.pyplot.gcf()
+fig.set_size_inches(9,6)
+fig.savefig('australia.tiff', dpi = 200)
+plt.show()
+```
+![AustraliaMap](https://user-images.githubusercontent.com/47757097/234493090-4287b1be-b54e-4445-818a-cac35376bf17.JPG)
+
+ 
