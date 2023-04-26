@@ -725,3 +725,310 @@ fig.savefig('wheatbelt2.tiff', dpi = 200)
 ```
 ![CorrelationMap](https://user-images.githubusercontent.com/47757097/234499354-d433d0d5-a594-433a-a4c6-8cbad0da0976.JPG)
 
+## Decision making without and with drought monitor information
+It can be seen from equation (5) that the optimal prior choice (the decision without drought monitor information) is linear in the expectation of $S_{i,t}$ ($\mu_{S_{i,t}}$) while the optimal posterior choice (the decision with drought monitor information) is linear in the conditional expectation of $S_{i,t}$ i.e. $\mathtt{E}\left[S_{i,t}|D_{i,t}=d_{i,t}\right]$ (see equation (6)).
+
+### Optimal prior choice $\mu_{S_{i,t}}$
+Adding a column of expected observed wheat yields for each site
+```python
+df_yield_m = df_yield.mean()
+df_station['AverageYield']=[df_yield_m[:][i] for i in np.arange(1,60,1)]
+```
+Adding a column for variances of observed wheat yields for each site
+```python
+df_yield_v = df_yield.var()
+df_station['VarYield']=[df_yield_v[:][i] for i in np.arange(1,60,1)]
+df_station.head()
+```
+
+### Optimal posterior choice $\mathtt{E}\left[S_{i,t}|D_{i,t}=d_{i,t}\right]$
+Means and variances of CDI for each month from April to September
+```python
+cdi_stat = pd.DataFrame({})
+cdi_stat['Sites'] = df_station.Sites
+```
+
+Define a function to estimate mean and variance from a CDI DataFrame
+```python
+def stat(data):
+    data_m = data.mean()
+    m = [data_m[:][i] for i in np.arange(0,59,1)]
+    data_v = data.var()
+    v = [data_v[:][i] for i in np.arange(0,59,1)]
+    return m, v
+```
+
+```python
+# April CDI
+apr_m, apr_v = stat(cdi_apr) 
+cdi_stat['MeanApr'], cdi_stat['VarApr'] = apr_m, apr_v
+#
+# May CDI
+may_m, may_v = stat(cdi_may) 
+cdi_stat['MeanMay'], cdi_stat['VarMay'] = may_m, may_v
+#
+# June CDI
+jun_m, jun_v = stat(cdi_jun) 
+cdi_stat['MeanJun'], cdi_stat['VarJun'] = jun_m, jun_v
+#
+# July CDI
+jul_m, jul_v = stat(cdi_jul) 
+cdi_stat['MeanJul'], cdi_stat['VarJul'] = jul_m, jul_v
+#
+# August CDI
+aug_m, aug_v = stat(cdi_aug) 
+cdi_stat['MeanAug'], cdi_stat['VarAug'] = aug_m, aug_v
+#
+# September CDI
+sep_m, sep_v = stat(cdi_sep) 
+cdi_stat['MeanSep'], cdi_stat['VarSep'] = sep_m, sep_v
+cdi_stat
+```
+
+Estimating optimal posterior choice for each month at all sites
+```python
+post_ch = pd.DataFrame({})
+post_ch['Sites'] = df_station.Sites
+```
+April
+```python
+d_apr = [cdi_apr.loc[180][i] for i in np.arange(0,59,1)]
+# Since CDI values being close to 0 represent severe drought
+del_y_apr = df_station['April CDI']*(cdi_stat.MeanApr - d_apr)*(df_station.VarYield/cdi_stat.VarApr)  # This can also be considered as drought assistance
+# April assistance
+apr_as = df_station.AverageYield + del_y_apr
+post_ch['AprAs'] = apr_as
+```
+
+May
+```python
+# Latest May CDI
+d_may = [cdi_may.loc[181][i] for i in np.arange(0,59,1)]
+del_y_may = df_station['May CDI']*(cdi_stat.MeanMay - d_may)*(df_station.VarYield/cdi_stat.VarMay)  
+# May assistance
+may_as = df_station.AverageYield + del_y_may
+post_ch['MayAs'] = may_as
+```
+
+June
+```python
+# Latest June CDI
+d_jun = [cdi_jun.loc[182][i] for i in np.arange(0,59,1)]
+del_y_jun = df_station['June CDI']*(cdi_stat.MeanJun - d_jun)*(df_station.VarYield/cdi_stat.VarJun)  
+# June assistance
+jun_as = df_station.AverageYield + del_y_jun
+post_ch['JunAs'] = jun_as
+```
+
+July
+```python
+# Latest July CDI
+d_jul = [cdi_jul.loc[183][i] for i in np.arange(0,59,1)]
+del_y_jul = df_station['July CDI']*(cdi_stat.MeanJul - d_jul)*(df_station.VarYield/cdi_stat.VarJul)  
+# July assistance
+jul_as = df_station.AverageYield + del_y_jul
+post_ch['JulAs'] = jul_as
+```
+
+August
+```python
+# Latest August CDI
+d_aug = [cdi_aug.loc[184][i] for i in np.arange(0,59,1)]
+del_y_aug = df_station['August CDI']*(cdi_stat.MeanAug - d_aug)*(df_station.VarYield/cdi_stat.VarAug)  
+# August assistance
+aug_as = df_station.AverageYield + del_y_aug
+post_ch['AugAs'] = aug_as
+```
+
+September
+```python
+d_sep = [cdi_sep.loc[185][i] for i in np.arange(0,59,1)]
+del_y_sep = df_station['September CDI']*(cdi_stat.MeanSep - d_sep)*(df_station.VarYield/cdi_stat.VarSep)  
+# September assistance
+sep_as = df_station.AverageYield + del_y_sep
+post_ch['SepAs'] = sep_as
+```
+
+### Mapping drought assistance
+Converting posterior choice _DataFrame_ (_post_ch_) to _geoDataFrame_
+```python
+post_ch['Latitude'] = df_station.Latitude
+post_ch['Longitude'] = df_station.Longitude
+post_ch_geo = gpd.GeoDataFrame(post_ch, geometry = gpd.points_from_xy(post_ch.Longitude, post_ch.Latitude))
+post_ch_geo
+```
+
+April drought assistance
+```python
+all_as = np.array([df_geo.AverageYield, post_ch_geo.AprAs])
+min_val, max_val = np.amin(all_as), np.amax(all_as)
+
+fig, axs = plt.subplots(2,1, subplot_kw=dict(projection=ccrs.PlateCarree()))
+# Without drought monitor 
+axs[0].set_extent([112.5, 154, -37, -22])
+axs[0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[0].set_title('Without drought minitor')
+axs[0].set_axis_off()
+axs[0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_geo.plot(column = 'AverageYield', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[0],
+            markersize=150, 
+#            legend=True, 
+            zorder=2)
+# With drought monitor 
+axs[1].set_extent([112.5, 154, -37, -22])
+axs[1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[1].set_title('With drought minitor')
+axs[1].set_axis_off()
+axs[1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+cax = plt.axes([0.82, 0.1, 0.05, 0.8])
+post_ch_geo.plot(column = 'AprAs', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[1],
+            cax = cax,
+            markersize=150, 
+            legend=True,
+            legend_kwds={'label': "Scaled drought assistance (t$ha^{-1}$)", 'orientation': "vertical"},
+            zorder=2)
+fig.set_size_inches(12,8)
+fig.subplots_adjust(bottom = 0.1, right = 0.8, top = 0.9)
+```
+![AprilDroughtAssistance](https://user-images.githubusercontent.com/47757097/234503624-75653a17-5617-4f1d-bfa4-25fa16bf2138.JPG)
+
+## Economic value of the drought monitor information
+Scaled economic values for each month at all sites
+```python
+eco_val = pd.DataFrame({})
+eco_val['Sites'] = df_station.Sites
+eco_val['AprVal'] = df_station['April CDI']**2*df_station['VarYield']
+eco_val['MayVal'] = df_station['May CDI']**2*df_station['VarYield']
+eco_val['JunVal'] = df_station['June CDI']**2*df_station['VarYield']
+eco_val['JulVal'] = df_station['July CDI']**2*df_station['VarYield']
+eco_val['AugVal'] = df_station['August CDI']**2*df_station['VarYield']
+eco_val['SepVal'] = df_station['September CDI']**2*df_station['VarYield']
+df_eco = gpd.GeoDataFrame(eco_val, geometry = gpd.points_from_xy(df_station.Longitude, df_station.Latitude))
+df_eco
+```
+
+Mapping
+```python
+all_val = np.array([eco_val.AprVal, eco_val.MayVal, eco_val.JunVal, eco_val.JulVal, eco_val.AugVal, eco_val.SepVal])
+min_val, max_val = np.amin(all_val), np.amax(all_val)
+#
+fig, axs = plt.subplots(3,2, subplot_kw=dict(projection=ccrs.PlateCarree()))
+# April economic values
+axs[0,0].set_extent([112.5, 154, -37, -22])
+axs[0,0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[0,0].set_title('Economic value of April CDI')
+axs[0,0].set_axis_off()
+axs[0,0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_eco.plot(column = 'AprVal', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[0,0],
+            markersize=90, 
+#            legend=True, 
+            zorder=2)
+#
+# May CDI
+axs[0,1].set_extent([112.5, 154, -37, -22])
+axs[0,1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[0,1].set_title('Economic value of May CDI')
+axs[0,1].set_axis_off()
+axs[0,1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_eco.plot(column = 'MayVal', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[0,1],
+            markersize=90, 
+            legend=True, 
+            zorder=2)
+#
+# June CDI
+axs[1,0].set_extent([112.5, 154, -37, -22])
+axs[1,0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[1,0].set_title('Economic value of June CDI')
+axs[1,0].set_axis_off()
+axs[1,0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_eco.plot(column = 'JunVal', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[1,0],
+            markersize=90, 
+#            legend=True, 
+            zorder=2)
+#
+# July CDI
+axs[1,1].set_extent([112.5, 154, -37, -22])
+axs[1,1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[1,1].set_title('Economic value of July CDI')
+axs[1,1].set_axis_off()
+axs[1,1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_eco.plot(column = 'JulVal', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[1,1],
+            markersize=90, 
+            legend=True,
+            zorder=2)
+#
+# August CDI
+axs[2,0].set_extent([112.5, 154, -37, -22])
+axs[2,0].coastlines(color='black', linewidth=1, resolution='50m')
+axs[2,0].set_title('Economic value of August CDI')
+axs[2,0].set_axis_off()
+axs[2,0].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_eco.plot(column = 'AugVal', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[2,0],
+            markersize=90, 
+#            legend=True, 
+            zorder=2)
+#
+# September CDI
+axs[2,1].set_extent([112.5, 154, -37, -22])
+axs[2,1].coastlines(color='black', linewidth=1, resolution='50m')
+axs[2,1].set_title('Economic value of September CDI')
+axs[2,1].set_axis_off()
+axs[2,1].add_feature(state_feature, 
+                     facecolor="floralwhite", 
+                     zorder=1)
+df_eco.plot(column = 'SepVal', 
+            cmap = 'rainbow',
+            vmin = min_val,
+            vmax = max_val,
+            ax = axs[2,1],
+            markersize=90, 
+            legend=True, 
+            zorder=2)
+#
+fig.set_size_inches(30,14)
+fig.subplots_adjust(wspace=-0.55)
+```
+![EconomicValues](https://user-images.githubusercontent.com/47757097/234504309-2d0b2bb4-703c-4ed7-bcbe-3e3eaaa46e3b.JPG)
+
