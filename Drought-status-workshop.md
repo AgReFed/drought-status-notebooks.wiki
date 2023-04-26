@@ -219,7 +219,7 @@ Current federal, state, and municipal policies seek to provide assistance to min
 
 ### Decision model
 
-Estimation of the economic impact of the information requires an explanation of how a decision-maker changes her decision as a result of the acquisition of new information and a way to quantify that value. For a given decision problem, information structures can provide different qualities of information that will lead to potentially different expected payoffs that need to be maximised for an optimal decision (An-Vo et al. 2019a&b, An-Vo et al. 2021). The optimal decision here is the optimal drought assistance provided to farmers in a local region (Local Government Administration (LGA)) to achieve the maximum payoff in reducing the drought impacts. 
+Estimation of the economic impact of the information requires an explanation of how a decision-maker changes her decision as a result of the acquisition of new information and a way to quantify that value. For a given decision problem, information structures can provide different qualities of information that will lead to potentially different expected payoffs that need to be maximised for an optimal decision ([An-Vo _et al._ 2019a](https://www.sciencedirect.com/science/article/pii/S1161030118301990)&[b](https://www.publish.csiro.au/RJ/RJ18004), [An-Vo _et al._ 2021](https://www.sciencedirect.com/science/article/pii/S2405880721000224)). The optimal decision here is the optimal drought assistance provided to farmers in a local region (Local Government Administration (LGA)) to achieve the maximum payoff in reducing the drought impacts. 
 
 ![DroughtAsistanceConcept](https://user-images.githubusercontent.com/47757097/234472441-2bfe907a-9be4-45df-a7ff-2053f4278881.JPG)
 
