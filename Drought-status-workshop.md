@@ -257,7 +257,7 @@ and the conditional posterior variance is equal to
     \mathtt{Var}\left[S_{i,t}|D_{i,t}=d_{i,t}\right]  = \left(1-\rho^2\right)\sigma^2_{S_{i,t}}. \tag{3}
 ```
 
-Equation (3) shows that the conditional posterior variance is decreasing in the correlation coefficient $\rho$. The relationship indicate that any change in the drought monitor that increases $\rho$, that is, the correlation between the 
+Equation (3) shows that the conditional posterior variance is decreasing in the correlation coefficient $\rho$. The relationship indicates that any change in the drought monitor that increases $\rho$, that is, the correlation between the 
 CDI-based drought category assigned to a LGA and the actual drought intensity in that LGA, can reduce the variance that the decision-maker faces. 
 
 ### Value of information
