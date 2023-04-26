@@ -217,7 +217,7 @@ fig.set_size_inches(12,9)
 
 Current federal, state, and municipal policies seek to provide assistance to minimise the economic and environmental impacts of droughts. However, identifying the optimal allocation of these financial resources is complicated because droughts impose societal costs unevenly across the landscape and over time. For this reason, it is desirable for decision-makers in drought management to have the best posible understanding of the location, timing, and severity of droughts. 
 
-## Decision model
+### Decision model
 
 Estimation of the economic impact of the information requires an explanation of how a decision-maker changes her decision as a result of the acquisition of new information and a way to quantify that value. For a given decision problem, information structures can provide different qualities of information that will lead to potentially different expected payoffs that need to be maximised for an optimal decision (An-Vo et al. 2019a&b, An-Vo et al. 2021). The optimal decision here is the optimal drought assistance provided to farmers in a local region (Local Government Administration (LGA)) to achieve the maximum payoff in reducing the drought impacts. 
 
