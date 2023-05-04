@@ -1,6 +1,56 @@
 # Introduction
 
 # Pre-workshop setup
+## Drought Monitor Dataset
+We need to download a copy of the Drought Monitor dataset and save it locally. When running in the AgReFed container in the Nectar National Jupyterhub Service, a cache server is available. If running elsewhere, these URLs and paths will need to be adjusted accordingly. We can then list all the files in the local storage. We first load Python modules needed to pull the dataset. Later, we also load all other Python modules needed for each notebook.
+
+```python
+import os
+import requests
+```
+### Configure data source and storage
+Base URL to the Drought Monitor Dataset. When running in the Nectar JupyterHub Service, pull Drought Monitor data from AgReFed data cache:
+```python
+url_of_drought_monitor_data = 'https://data.agrefed.org.au/drought_monitor/'
+
+Path to local storage - approx 4 GB required
+```python
+path_to_drought_monitor_data = os.path.join(os.sep, 'home', 'jovyan', 'drought_monitor_data')
+```
+
+### Download and cache the data
+```python
+drought_monitor_data_files = ['cdi_1.nc', 'cdi_3.nc', 'cdi_6.nc', 'cdi_9.nc', 'cdi_12.nc', 'cdi_24.nc', 'cdi_36.nc']
+```
+Create the local storage directory
+```python
+if not os.path.exists(path_to_drought_monitor_data):
+    os.mkdir(path_to_drought_monitor_data)
+```
+Utility function to download and save a file
+```python
+def download_drought_monitor_data (url_base, filename, dest_dir):
+    with requests.get(url_base + filename, stream=True) as r:
+        r.raise_for_status()
+        with open(os.path.join(dest_dir, filename), 'wb') as f:
+            for chunk in r.iter_content(chunk_size=8192):
+                f.write(chunk)
+```
+Download and save each NetCDF file
+```python
+for drought_monitor_filename in drought_monitor_data_files:
+    if not os.path.isfile(os.path.join(path_to_drought_monitor_data, drought_monitor_filename)):
+        download_drought_monitor_data(url_of_drought_monitor_data, drought_monitor_filename, path_to_drought_monitor_data)
+```
+### List the files
+```python
+for file in os.listdir(path_to_drought_monitor_data):
+    print(file)
+```
+You can now see all the available netCDF files being ready for the notebooks.
+
+![netCDF_files](https://user-images.githubusercontent.com/47757097/236118416-e67cc363-069f-4c3e-a02b-8897ef4fae1a.JPG)
+
 
 # Notebook 1: Combined drought indices
 
@@ -43,13 +93,13 @@ import datetime as dt               # Python standard library datetime module
 ```
 Specify the files and their paths
 ```python
-file2read_1 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_1.nc'
-file2read_2 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_3.nc'
-file2read_3 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_6.nc'
-file2read_4 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_9.nc'
-file2read_5 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_12.nc'
-file2read_6 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_24.nc'
-file2read_7 = '/srv/cvmfs/agrefedst0.usq.edu.au/cdi_36.nc'
+file2read_1 = os.path.join(path_to_drought_monitor_data, 'cdi_1.nc')
+file2read_2 = os.path.join(path_to_drought_monitor_data, 'cdi_3.nc')
+file2read_3 = os.path.join(path_to_drought_monitor_data, 'cdi_6.nc')
+file2read_4 = os.path.join(path_to_drought_monitor_data, 'cdi_9.nc')
+file2read_5 = os.path.join(path_to_drought_monitor_data, 'cdi_12.nc')
+file2read_6 = os.path.join(path_to_drought_monitor_data, 'cdi_24.nc')
+file2read_7 = os.path.join(path_to_drought_monitor_data, 'cdi_36.nc')
 ```
 Load the files into variables using the netCDF4 library
 ```python
