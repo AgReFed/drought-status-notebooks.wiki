@@ -11,6 +11,7 @@ Going through these notebooks in the [workshop](https://github.com/AgReFed/droug
 * [Francis Gacenga](https://staffprofile.usq.edu.au/Profile/Francis-Gacenga)
 * Richard Young (support)
 * Chris Davey (support)  
+* Richard Archer (support)
 
 
 
