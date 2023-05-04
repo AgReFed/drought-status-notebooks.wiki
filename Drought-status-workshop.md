@@ -12,7 +12,7 @@ import requests
 Base URL to the Drought Monitor Dataset. When running in the Nectar JupyterHub Service, pull Drought Monitor data from AgReFed data cache:
 ```python
 url_of_drought_monitor_data = 'https://data.agrefed.org.au/drought_monitor/'
-
+```
 Path to local storage - approx 4 GB required
 ```python
 path_to_drought_monitor_data = os.path.join(os.sep, 'home', 'jovyan', 'drought_monitor_data')
