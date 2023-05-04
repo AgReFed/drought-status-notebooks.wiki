@@ -1,3 +1,7 @@
+# Introduction
+
+# Pre-workshop setup
+
 # Notebook 1: Combined drought indices
 
 * **Compatibility:** You need to install the _netCDF4_ package to work with the dataset.
