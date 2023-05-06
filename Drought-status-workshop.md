@@ -1,5 +1,9 @@
 # Introduction
+If you are familiar with Python this workshop is straightforward for you. However, you can also learn Python through this workshop. 
 
+**Join the virtual AgReFed Python environment by clicking the button below and signing in with AAF:**
+
+[AgReFed Python Environment](https://jupyterhub.rc.nectar.org.au/hub/login?next=%2Fhub%2F)
 # Pre-workshop setup
 ## Jupyter Hub Python environment
 We will be using an online "Jupyter Hub" python environment for the workshop. This environment contains all the required libraries and packages pre-configured to run the developed "notebooks" or your own notebooks on-demand with a "Jupyter Lab" ide. 
