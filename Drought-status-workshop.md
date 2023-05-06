@@ -1,6 +1,27 @@
 # Introduction
 
 # Pre-workshop setup
+## Jupyter Hub Python environment
+We will be using an online "Jupyter Hub" python environment for the workshop. This environment contains all the required libraries and packages pre-configured to run the developed "notebooks" or your own notebooks on-demand with a "Jupyter Lab" ide. 
+
+Navigate your browser to https://jupyterhub.rc.nectar.org.au/ 
+
+Click the _Sign in with AAF_ button.  
+
+![NectarJupyterService](https://user-images.githubusercontent.com/47757097/233511966-44684650-9ead-40b8-8f86-57ddcc7dc6f7.JPG)
+
+Go through your institutional sign-in process then you can see the server options.
+
+![ServerOptions](https://user-images.githubusercontent.com/47757097/233513251-6152f68b-16b8-45c6-9481-91db04081a72.JPG)
+
+Select the _AgReFed Python environment_ option and then click _START_. The environment has all required packages to run the developed Ag Modelling notebooks. 
+
+You should now be in a "Jupyter Lab" interface. Select the _Notebook>Python3(ipykernel)_ to get started!
+
+![JuputerLab](https://user-images.githubusercontent.com/47757097/233523940-c6fb2c03-9277-4667-a49b-cb0bb49ce6e3.JPG)
+
+You are now ready to try the drought status notebooks!
+
 ## Drought Monitor Dataset
 We need to download a copy of the Drought Monitor dataset and save it locally. When running in the AgReFed container in the Nectar National Jupyterhub Service, a cache server is available. If running elsewhere, these URLs and paths will need to be adjusted accordingly. We can then list all the files in the local storage. We first load Python modules needed to pull the dataset. Later, we also load all other Python modules needed for each notebook.
 
@@ -51,6 +72,11 @@ You can now see all the available netCDF files being ready for the notebooks.
 
 ![netCDF_files](https://user-images.githubusercontent.com/47757097/236118416-e67cc363-069f-4c3e-a02b-8897ef4fae1a.JPG)
 
+## Other data
+We also need other data for running notebooks of today's workshop. Let's use a _git_ command to put it onto our server:
+```python
+!git clone https://github.com/AgReFed/drought-status-notebooks.git && cd drought-status-notebooks && git checkout data
+```
 
 # Notebook 1: Combined drought indices
 
